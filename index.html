@@ -294,7 +294,7 @@ const ta=x=>String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&
 const tip=document.getElementById('tip');
 function showTip(e){const t=e.target.closest&&e.target.closest('[data-tip]');if(!t){tip.hidden=true;return}
   const parts=t.dataset.tip.split('|');tip.replaceChildren();parts.forEach((p,i)=>{const el=document.createElement(i===0&&parts.length>1?'b':'div');el.textContent=p;tip.appendChild(el)});
-  tip.hidden=false;const w=tip.offsetWidth,h=tip.offsetHeight;let x=e.clientX+14,y=e.clientY+14;if(x+w>innerWidth-8)x=e.clientX-w-14;if(y+h>innerHeight-8)y=e.clientY-h-14;tip.style.left=Math.max(8,x)+'px';tip.style.top=Math.max(8,y)+'px'}
+  tip.hidden=false;const w=tip.offsetWidth,h=tip.offsetHeight;let x=e.clientX+14,y=e.clientY-h-14;if(x+w>innerWidth-8)x=e.clientX-w-14;if(y<8)y=e.clientY+14;tip.style.left=Math.max(8,x)+'px';tip.style.top=Math.max(8,y)+'px'}
 document.addEventListener('pointermove',showTip);document.addEventListener('pointerdown',showTip);addEventListener('scroll',()=>{tip.hidden=true},{passive:true});
 const DEF={wow:1,cmode:'award',use:1,slow:0,hold:0};
 let S={...DEF};
