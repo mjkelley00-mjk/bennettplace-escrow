@@ -172,7 +172,7 @@ tr.tot td{font-weight:700;border-top:2px solid var(--navyfill);border-bottom:0}
   <div class="live" id="live" aria-live="polite"></div>
   <details class="more" id="more" open><summary>More scenarios</summary><div class="moreg">
     <fieldset><legend>Owner contingency ($282,694)</legend><div class="seg" data-k="cmode">
-      <button type="button" data-v="contract">Drawn as needed</button><button type="button" data-v="advance">Funded in initial draw</button><button type="button" data-v="none">None</button></div></fieldset>
+      <button type="button" data-v="award">In the award, as needed</button><button type="button" data-v="none">None</button></div></fieldset>
     <fieldset><legend>City payments</legend><div class="seg" data-k="slow">
       <button type="button" data-v="0">On schedule</button><button type="button" data-v="1">One month late</button></div></fieldset>
     <fieldset><legend>Prior-spend draw</legend><div class="seg" data-k="hold">
@@ -198,7 +198,7 @@ tr.tot td{font-weight:700;border-top:2px solid var(--navyfill);border-bottom:0}
   <div class="top">
     <div>
       <p class="hint"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l14 7.5-6.2 1.6L9.6 18z" fill="var(--gold)" stroke="var(--navy)" stroke-width="1.4" stroke-linejoin="round"/></svg><span>Hover over the chart (or tap it on a phone) to see each month’s amounts.</span></p>
-      <p class="monthnote">Each month has two bars. <b>Left: cash available</b> — the balance carried in from the month before, plus what arrives that month (at closing, the City’s prior-spend draw<span id="noteWow">, the W.O.W. grant</span> and the owner’s equity; after that, the City’s monthly reimbursement). <b>Right: month-end</b> — what’s left, with the month’s payments hatched above it. The dashed line is what the contractor billed for that month’s work; the escrow pays it the following month at 90%, so it is covered by the next month’s bars, not that month’s.</p>
+      <p class="monthnote">Each month has two bars. <b>Left: cash available</b> — the balance carried in from the month before, plus what arrives that month (at closing, the City’s reimbursement of costs paid to date, put back in as working capital and contingency<span id="noteWow">, the W.O.W. grant</span> and the owner’s equity; after that, the City’s monthly reimbursement). <b>Right: month-end</b> — what’s left, with the month’s payments hatched above it. The dashed line is what the contractor billed for that month’s work; the escrow pays it the following month at 90%, so it is covered by the next month’s bars, not that month’s.</p>
       <div class="legend"><span><i class="sw" style="background:var(--esc)"></i>Escrow balance (carried in, or left at month-end)</span><span><i class="sw" style="background:var(--navyfill)"></i>City funds received</span><span id="legWow"><i class="sw" style="background:var(--wowc)"></i>W.O.W. grant (at closing)</span><span><i class="sw" style="background:var(--eqc)"></i>Owner equity (at closing)</span><span><i class="sw" style="background:repeating-linear-gradient(45deg,var(--mute) 0 2px,var(--bg) 2px 5px);outline:1px solid var(--mute)"></i>Paid out that month</span><span><i class="sw ln" style="background:repeating-linear-gradient(90deg,var(--ink) 0 5px,transparent 5px 8px)"></i>Contractor billed that month, incl. any owner contingency used (paid the next month)</span><span><i class="sw ln" style="background:var(--gold)"></i>10% retainage withheld</span><span><i class="sw" style="background:var(--red)"></i>Escrow short</span></div>
       <div class="fig" id="fig"><svg id="chart" role="img" aria-label="Each month: cash available in the escrow, what is paid out, the month-end balance, the contractor’s billing and the 10% retainage withheld"></svg></div>
       <p class="monthnote" id="chartCall" hidden></p>
@@ -232,8 +232,7 @@ tr.tot td{font-weight:700;border-top:2px solid var(--navyfill);border-bottom:0}
 
 <div class="band" style="padding-top:0"><div class="wrap notes">
   <div><h2>What the versions mean</h2>
-  <p><b>Owner contingency drawn as needed</b> is held by the owner, outside the contractor’s contract, and paid through the escrow only when a change order needs it; the City reimburses it like any other payment.</p>
-  <p><b>Funded in the initial draw</b>, the City deposits the $282,694 with the closing draw. It counts toward the City’s 90% pre-completion limit, and whatever is not used comes off the City’s final disbursement, so the grant total falls by the unused amount.</p>
+  <p><b>Owner contingency</b> ($282,694) is included in the City award in case it is needed. The escrow pays change orders from its working capital (the reimbursement of costs paid to date, put back in at closing), and the City reimburses them like any other cost. Whatever is not used comes off the City’s final payment, the 10% held back until the certificate, so the grant total falls by the unused amount. Use the slider at the top to see the City’s total if less of it is needed. <b>None</b> shows the budget without it.</p>
   <p><b>W.O.W. not available</b> assumes the City award covers the $500,000 the W.O.W. grant would have put in the escrow at closing.</p></div>
   <div><h2>If the City pays late</h2>
   <p>The escrow would be short of the amount due to the contractor in the months shown in red, and the contractor would be paid when the City’s next reimbursement arrives. The owner does not intend to bridge with a loan, which is why requisitions are requested at net-30.</p>
@@ -272,9 +271,9 @@ function run(o){
   const out=payGC.map((p,t)=>p+payFF[t]+rel[t]+arch[t]+other[t]+soft[t]);
   const uses=sum(hard)+sum(FFE)+sum(arch)+sum(other)+sum(soft);
   const adv=o.cmode==='advance'?Cfull:0;
-  const award0=uses+(o.cmode==='advance'?unused:0)-wow-EQ;
+  const award0=uses+((o.cmode==='advance'||o.cmode==='award')?unused:0)-wow-EQ;
   const tpc=TPC-(o.cmode==='none'?CONT*sum(GC):0), topup=Math.max(0,award0-(o.cap??CAP)*tpc), award=award0-topup, equity=EQ+topup;
-  const paid=award-(o.cmode==='advance'?unused:0);
+  const paid=award-((o.cmode==='advance'||o.cmode==='award')?unused:0);
   const seedNow=SEED*(1-(o.hold?0.10:0));
   const mcap=0.90*award-seedNow-adv;
   const dpd=Array(N).fill(0);let cd=0;
@@ -297,7 +296,7 @@ function showTip(e){const t=e.target.closest&&e.target.closest('[data-tip]');if(
   const parts=t.dataset.tip.split('|');tip.replaceChildren();parts.forEach((p,i)=>{const el=document.createElement(i===0&&parts.length>1?'b':'div');el.textContent=p;tip.appendChild(el)});
   tip.hidden=false;const w=tip.offsetWidth,h=tip.offsetHeight;let x=e.clientX+14,y=e.clientY+14;if(x+w>innerWidth-8)x=e.clientX-w-14;if(y+h>innerHeight-8)y=e.clientY-h-14;tip.style.left=Math.max(8,x)+'px';tip.style.top=Math.max(8,y)+'px'}
 document.addEventListener('pointermove',showTip);document.addEventListener('pointerdown',showTip);addEventListener('scroll',()=>{tip.hidden=true},{passive:true});
-const DEF={wow:1,cmode:'contract',use:1,slow:0,hold:0};
+const DEF={wow:1,cmode:'award',use:1,slow:0,hold:0};
 let S={...DEF};
 const $=id=>document.getElementById(id);
 const f=v=>'$'+Math.round(v).toLocaleString('en-US');
@@ -309,7 +308,7 @@ function ask(c,r){
   $('askSub').innerHTML=`City award ${f(AWARD_NOW)} → <b style="font:inherit;font-weight:700;color:var(--navy)">${f(c.award)}</b>, ${(c.share*100).toFixed(1)}% of project cost`;
   const W=c.award, seg=(v,st,t)=>v>0.5?`<div style="width:${(v/W*100).toFixed(3)}%;${st}" data-tip="${ta(t+': '+f(v))}"></div>`:'';
   $('abar').innerHTML=seg(AWARD_NOW,'background:var(--navyfill)','Current award')+seg(firm,'background:var(--gold)','Increase for construction')+seg(cont*S.use,'','Owner contingency used').replace('style="','class="hatch" style="')+seg(unused,'opacity:.35','Owner contingency not used').replace('style="','class="hatch" style="');
-  $('alab').innerHTML=`<span><i style="background:var(--navyfill)"></i>Current award ${f(AWARD_NOW)}</span><span><i style="background:var(--gold)"></i>Increase for construction +${f(firm)}</span>`+(cont>0?`<span><i class="hatch" style="background:repeating-linear-gradient(135deg,var(--gold) 0 2px,var(--goldbg) 2px 4px)"></i>Owner contingency +${f(cont)}, drawn only if needed${S.use<1?' (faded part not used)':''}</span>`:'');
+  $('alab').innerHTML=`<span><i style="background:var(--navyfill)"></i>Current award ${f(AWARD_NOW)}</span><span><i style="background:var(--gold)"></i>Increase for construction +${f(firm)}</span>`+(cont>0?`<span><i class="hatch" style="background:repeating-linear-gradient(135deg,var(--gold) 0 2px,var(--goldbg) 2px 4px)"></i>Owner contingency +${f(cont)}, in case it is needed; unused comes off the final payment${S.use<1?' (faded part not used)':''}</span>`:'');
   $('useOut').textContent=cont>0?`City total ${f(total)} (+${f(total-AWARD_NOW)})`:'';
 }
 function kpis(r,c){
@@ -323,17 +322,18 @@ function kpis(r,c){
 function chart(r){
   const s=$('chart'),W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
   const nar=W<520,L=nar?52:58,R=8,T=24,B=26,close=1,n=SHOW.length;
-  const mo=SHOW.map(t=>{const open=t>close?r.bal[t-1]:0,city=r.cityIn[t],wow=t===close?r.wow:0,eq=t===close?r.equity:0;return {t,open,city,wow,eq,avail:open+city+wow+eq,paid:r.out[t],end:r.bal[t],bill:r.hard[t],ret:r.retbal[t]}});
-  const top=Math.max(1.6e6,...mo.map(m=>m.avail),...mo.map(m=>m.bill)),bot=Math.min(0,...mo.map(m=>m.end))*1.3;
+  const mo=SHOW.map(t=>{const open=t>close?r.bal[t-1]:0,cg=t===close?r.adv:0,city=r.cityIn[t]-cg,wow=t===close?r.wow:0,eq=t===close?r.equity:0;return {t,open,city,cg,wow,eq,avail:open+city+cg+wow+eq,paid:r.out[t],end:r.bal[t],bill:r.hard[t],ret:r.retbal[t]}});
   const stepv=nar?0.8e6:0.4e6;
+  const top=Math.max(1.6e6,Math.ceil(Math.max(...mo.map(m=>m.avail),...mo.map(m=>m.bill))/0.4e6)*0.4e6),bot=Math.min(0,...mo.map(m=>m.end))*1.3;
   const y=v=>T+(H-T-B)*(top-v)/(top-bot),pw=(W-L-R)/n,bw=pw*0.33,gp=pw*0.03;
-  let g='<defs><pattern id="hp" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="var(--bg)"/><line x1="0" y1="0" x2="0" y2="6" stroke="var(--mute)" stroke-width="2.2"/></pattern></defs>';
+  let g='<defs><pattern id="hp" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="var(--bg)"/><line x1="0" y1="0" x2="0" y2="6" stroke="var(--mute)" stroke-width="2.2"/></pattern><pattern id="cp" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(135)"><rect width="6" height="6" fill="var(--goldbg)"/><line x1="0" y1="0" x2="0" y2="6" stroke="var(--gold)" stroke-width="2.6"/></pattern></defs>';
   for(let v=Math.ceil(bot/stepv)*stepv;v<=top+1;v+=stepv){g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--rule)"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end" font-size="13" fill="var(--mute)">${v===0?'$0':fk(v)}</text>`}
   const rect=(x,v0,v1,fill,extra='')=>{const a=y(Math.max(v0,v1)),b=y(Math.min(v0,v1));return b-a>0.3?`<rect x="${x}" y="${a}" width="${bw}" height="${b-a}" fill="${fill}" ${extra}/>`:''};
   const xo=i=>L+i*pw+pw/2-bw-gp, xe=i=>L+i*pw+pw/2+gp;
   mo.forEach((m,i)=>{
     let v;if(m.open>=0){g+=rect(xo(i),0,m.open,'var(--esc)');v=m.open}else{g+=rect(xo(i),m.open,0,'var(--red)');v=0}
     g+=rect(xo(i),v,v+m.city,'var(--navyfill)');v+=m.city;
+    g+=rect(xo(i),v,v+m.cg,'url(#cp)');v+=m.cg;
     g+=rect(xo(i),v,v+m.wow,'var(--wowc)');v+=m.wow;
     g+=rect(xo(i),v,v+m.eq,'var(--eqc)');
     if(m.end>=-0.5){g+=rect(xe(i),0,Math.max(0,m.end),'var(--esc)');if(m.avail>m.end)g+=rect(xe(i),Math.max(0,m.end),m.avail,'url(#hp)','stroke="var(--mute)" stroke-width="1"')}
@@ -349,11 +349,11 @@ function chart(r){
   if(r.peak>0.5){const it=mo.findIndex(m=>m.end===-r.peak);g+=`<text x="${xe(it)+bw/2}" y="${y(-r.peak)+18}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--red)">−${f(r.peak)}</text>`}
   else{const ends=mo.slice(0,8).map(m=>m.end),il=ends.indexOf(Math.min(...ends));g+=`<text x="${xe(il)+bw/2}" y="${y(Math.max(0,ends[il]))-8}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--esc)">${nar?fk(ends[il]):f(ends[il])} low</text>`}
   {const lastT=SHOW.filter(t=>r.out[t]>0.5).pop(),cu=S.cmode==='none'?0:CONT*sum(GC)*S.use,xr=W-R,fs=nar?12:13;
-   const lines=[[`Escrow ends at $0 in ${M[lastT]}`,'var(--esc)',700],[cu>0.5?`Award fully spent, incl. ${f(cu)} owner contingency`:'Award fully spent','var(--ink)',500],[r.peak>0.5?`Short ${f(r.peak)} from ${r.first}`:`Lowest cushion ${f(r.low)} in ${r.lowm}`,r.peak>0.5?'var(--red)':'var(--ink)',500]];
+   const lines=[[`Escrow ends at $0 in ${M[lastT]}`,'var(--esc)',700],[(S.cmode==='advance'||S.cmode==='award')&&r.unused>0.5?`Unused contingency ${f(r.unused)} comes off the City’s final payment`:(cu>0.5?`Award fully spent, incl. ${f(cu)} owner contingency`:'Award fully spent'),'var(--ink)',500],[r.peak>0.5?`Short ${f(r.peak)} from ${r.first}`:`Lowest cushion ${f(r.low)} in ${r.lowm}`,r.peak>0.5?'var(--red)':'var(--ink)',500]];
    const inside=W>=760;$('chartCall').hidden=inside;$('chartCall').innerHTML=lines.map(([t,c,w])=>`<span style="color:${c};font-weight:${w}">${t}</span>`).join(' · ');
    if(inside)lines.forEach(([t,c,w],k)=>{g+=`<text x="${xr}" y="${T+6+k*(fs+5)}" text-anchor="end" font-size="${fs}" font-weight="${w}" fill="${c}">${t}</text>`})}
   const ff=v=>v<-0.5?'−'+f(-v):f(v);
-  mo.forEach((m,i)=>{const rec=[m.city?'City '+f(m.city):'',m.wow?'W.O.W. '+f(m.wow):'',m.eq?'owner equity '+f(m.eq):''].filter(Boolean).join(' + ')||'—';
+  mo.forEach((m,i)=>{const rec=[m.city?'City '+f(m.city):'',m.cg?'owner contingency '+f(m.cg):'',m.wow?'W.O.W. '+f(m.wow):'',m.eq?'owner equity '+f(m.eq):''].filter(Boolean).join(' + ')||'—';
     g+=`<rect class="hit" x="${L+i*pw}" y="${T}" width="${pw}" height="${H-T-B}" fill="rgba(0,0,0,0)" pointer-events="all" data-tip="${ta(M[m.t]+'|Opening balance: '+f(m.open)+'|Received: '+rec+'|Available: '+f(m.avail)+'|Paid out: '+f(m.paid)+'|Month-end balance: '+ff(m.end)+'|Contractor billed this month (paid next month): '+(m.bill?f(m.bill):'—')+'|10% retainage withheld: '+(m.ret?f(m.ret):'—'))}"/>`});
   s.innerHTML=g;
 }
@@ -371,20 +371,20 @@ function budget(r){
   const tot=sum(cats.map(c=>c[2]));
   const ownOther=tot-r.award-r.wow-DCEO-r.equity;
   const cont=none?0:CONT*sum(GC);
-  const src=[['City award: current','DPD grant already awarded',AWARD_NOW,''],['City increase: construction','The ask, firm',r.ask-cont,'hl'],['City increase: owner contingency','The ask, drawn only if needed; unused amount comes off the final payment',cont,'hl hc'],['W.O.W. grant',r.wow?'In the escrow at closing':'Not available',r.wow,''],['DCEO grant','Reimburses the equipment',DCEO,''],['Owner: new equity','Deposited into the escrow at closing',r.equity,''],['Owner: prior spending, financing and loan interest','Owner cash and existing loans; loan interest to the October 2027 payoff',ownOther,'']].filter(x=>x[2]>0.5);
+  const src=[['City award: current','DPD grant already awarded',AWARD_NOW,''],['City increase: construction','The ask, firm',r.ask-cont,'hl'],['City increase: owner contingency','The ask, in case it is needed; unused amount comes off the final payment',cont,'hl hc'],['W.O.W. grant',r.wow?'In the escrow at closing':'Not available',r.wow,''],['DCEO grant','Reimburses the equipment',DCEO,''],['Owner: new equity','Deposited into the escrow at closing',r.equity,''],['Owner: prior spending, financing and loan interest','Owner cash and existing loans; loan interest to the October 2027 payoff',ownOther,'']].filter(x=>x[2]>0.5);
   const mx=Math.max(...cats.map(c=>c[2]),...src.map(c=>c[2]));
   const row=([n,d,v,c],col)=>`<div class="brow ${c||''}"><div class="lab">${n}<small>${d}</small></div><div class="bt" style="width:${(v/mx*100).toFixed(2)}%;${col?'background:'+col:''}" data-tip="${ta(n+': '+f(v)+' ('+(v/tot*100).toFixed(1)+'% of total)')}"></div><div class="amt">${f(v)}<small>${(v/tot*100).toFixed(1)}%</small></div></div>`;
   $('sTot').textContent=f(tot);$('bTot').textContent=f(tot);
   $('sRows').innerHTML=src.map(x=>row(x,x[3]==='hl hc'?'repeating-linear-gradient(135deg,var(--gold) 0 3px,var(--goldbg) 3px 7px)':x[3]==='hl'?'var(--gold)':(x[0].startsWith('City')?'':'#5d7fa8'))).join('')+`<div class="brow tot"><div class="lab">Total sources</div><div class="amt">${f(sum(src.map(x=>x[2])))}</div></div>`;
   $('bRows').innerHTML=cats.map(c=>row(c)).join('')+`<div class="brow tot"><div class="lab">Total project cost (Exhibit B)</div><div class="amt">${f(tot)}</div></div>`;
-  const fw=[['General contract (Summit)','Net of $69,365 of pre-construction already paid',3568378],['Owner contingency','Held by the owner; paid through the escrow only as change orders need it',oc],['Furniture, fixtures and equipment','$500,000 DCEO equipment financed outside the escrow',600000],['Architect, insurance and legal','Architect $70,000; insurance and legal $23,000',93000],['Soft-cost contingency','On architect, insurance and legal',8950]].filter(x=>x[2]>0);
+  const fw=[['General contract (Summit)','Net of $69,365 of pre-construction already paid',3568378],['Owner contingency','Paid through the escrow as change orders need it; any unused amount comes off the City’s final payment',oc],['Furniture, fixtures and equipment','$500,000 DCEO equipment financed outside the escrow',600000],['Architect, insurance and legal','Architect $70,000; insurance and legal $23,000',93000],['Soft-cost contingency','On architect, insurance and legal',8950]].filter(x=>x[2]>0);
   const fwd=sum(fw.map(x=>x[2])), paid=PAID, owe=tot-fwd-paid;
   const oweTip='Loan interest still to be paid by the owner, outside the escrow: '+f(owe)+' (December 2026 until the existing loan is paid off in October 2027)';
   $('tbar').innerHTML=`<div style="width:${(paid/tot*100).toFixed(2)}%;background:var(--gold);color:#1f3757" data-tip="${ta('Paid to date: '+f(paid))}">Paid ${(paid/tot*100).toFixed(0)}%</div><div style="width:${(owe/tot*100).toFixed(2)}%;padding:0;background:repeating-linear-gradient(135deg,var(--gold) 0 3px,var(--goldbg) 3px 7px)" data-tip="${ta(oweTip)}"></div><div style="width:${(fwd/tot*100).toFixed(2)}%;background:var(--navyfill)" data-tip="${ta('From closing: '+f(fwd))}">From closing ${(fwd/tot*100).toFixed(0)}%</div>`;
   $('fRows').innerHTML=`<div class="sp">Paid to date<b>${f(paid)}</b><small>Acquisition, $327,062 of development costs, $70,320 of fees and $318,470 of loan interest through the November 2026 payment</small></div><div class="sp">Still to pay, outside the escrow (striped)<b>${f(owe)}</b><small>Loan interest from December 2026 until the existing loan is paid off in October 2027</small></div>`+fw.map(([n,d,v])=>`<div>${n}<b>${f(v)}</b><small>${d}</small></div>`).join('');
 }
 function flow(r){
-  $('fCity').innerHTML=`At closing: ${f(r.seedNow)} for approved prior spending${S.hold?' (10% of it held to the final release)':''}${S.cmode==='advance'?` plus the ${f(r.adv)} contingency`:''}. Then monthly, one month behind the escrow’s payments, up to 90% of the award; the final ${f(r.fin)}, held back by the City until the certificate, in ${M[r.fidx]}.`;
+  $('fCity').innerHTML=`At closing: ${f(r.seedNow)} reimbursing approved prior spending, put back in as working capital and contingency${S.hold?' (10% of it held to the final release)':''}${S.cmode==='advance'?` plus the ${f(r.adv)} contingency`:''}. Then monthly, one month behind the escrow’s payments, up to 90% of the award; the final ${f(r.fin)}, held back by the City until the certificate, in ${M[r.fidx]}.`;
   $('fWow').textContent=S.wow?'W.O.W. grant: $500,000 at closing.':'W.O.W. grant: not available; the City award covers it.';
   $('fEq').textContent=`Owner equity: ${f(r.equity)} at closing.`;
   $('fEsc').textContent=`Opens at ${f(r.init)} and pays every construction cost.`;
