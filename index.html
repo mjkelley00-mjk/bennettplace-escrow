@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bennett Place Construction Escrow</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a funding explainer shown to City staff
+   IDEA a construction escrow ledger: money in from the City, money out to the contractor, month by month
+   PICTURE the month-end escrow balance as bars (red below zero) with the contractor's retention as a gold step line
+   COLOUR white ground, project navy #1f3757 leads, gold #c9a227 for the contractor, red #c8102e only for shortfalls
+   TYPE Archivo (wide, bold) for titles and figures + Inter for text
+   LAYOUT laptop: title and finding across the top, controls left of the KPI strip, chart full width, flow and table below; phone: title, chart, controls, figures */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1522);--ink:light-dark(#18212e,#e8edf4);--mute:light-dark(#5a6472,#9aa6b6);--navy:light-dark(#1f3757,#8fb3e6);--navyfill:light-dark(#1f3757,#4f78b3);--gold:light-dark(#b8901a,#e0b94a);--goldbg:light-dark(#fdf6e0,#2a2412);--red:light-dark(#c8102e,#ff6b7d);--rule:light-dark(#dde3ec,#273347);--panel:light-dark(#f4f6fa,#152033);--ok:light-dark(#2f6b3a,#7fd08f);--bill:light-dark(#b9c7da,#3a4a63)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,"Helvetica Neue",Arial,sans-serif;margin:0;overflow-x:clip}
+.band{padding-block:clamp(22px,3.5vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-family:Archivo,Inter,sans-serif;font-stretch:112%;font-weight:800;font-size:clamp(30px,4.2vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0 0 10px;color:var(--navy)}
+h2{font-family:Archivo,Inter,sans-serif;font-stretch:108%;font-weight:700;font-size:22px;line-height:1.2;margin:0 0 12px}
+.lead{font-size:17px;max-width:70ch;margin:0;color:var(--ink)}
+#finding{font-weight:600}
+.top{margin-top:26px}
+.ctl{background:var(--panel);border:1px solid var(--rule);border-radius:6px;padding:14px}
+.ctl fieldset{border:0;margin:0 0 12px;padding:0}
+.ctl legend{font-size:14px;font-weight:600;margin-bottom:6px;padding:0}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{font:inherit;font-size:14px;min-height:40px;padding:6px 12px;border-radius:5px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+.seg button:hover{border-color:var(--navy)}
+.seg button[aria-pressed=true]{background:var(--navyfill);border-color:var(--navyfill);color:#fff;font-weight:600}
+.seg button:focus-visible,input[type=range]:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#useRow label{font-size:14px;display:flex;justify-content:space-between}
+input[type=range]{width:100%;accent-color:var(--navyfill);height:32px}
+.reset{font:inherit;font-size:14px;background:none;border:0;color:var(--navy);text-decoration:underline;cursor:pointer;padding:4px 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:10px}
+.kpi{border-top:3px solid var(--navyfill);padding:8px 2px 0}
+.kpi.g{border-top-color:var(--gold)}
+.kpi.r{border-top-color:var(--red)}
+.kpi .v{font-family:Archivo,Inter,sans-serif;font-stretch:108%;font-weight:800;font-size:clamp(20px,2.2vw,26px);line-height:1.1;white-space:nowrap;color:var(--navy)}
+.kpi.r .v{color:var(--red)}
+.kpi.ok .v{color:var(--ok)}
+.kpi .l{font-size:13px;color:var(--mute);line-height:1.35;margin-top:3px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--mute);margin:16px 0 4px}
+.sw{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.sw.ln{height:4px;width:16px;vertical-align:3px}
+.fig{position:relative;height:clamp(240px,32vw,330px)}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;font-family:Inter,sans-serif}
+.flow{display:grid;grid-template-columns:minmax(0,1.1fr) 28px minmax(0,.8fr) 28px minmax(0,1.1fr);gap:8px;align-items:stretch}
+.box{border:1px solid var(--rule);border-radius:6px;padding:12px 14px;background:var(--panel);font-size:14px}
+.box b{display:block;font-size:13px;color:var(--navy);margin-bottom:4px}
+.box p{margin:4px 0}
+.esc{background:var(--navyfill);border-color:var(--navyfill);color:#fff;display:flex;flex-direction:column;justify-content:center;text-align:center}
+.esc b{color:#fff;font-size:14px}
+.gcb{background:var(--goldbg);border-color:var(--gold)}
+.arr{display:flex;align-items:center;justify-content:center;color:var(--navy);font-size:22px}
+.scroll{overflow-x:auto}
+.hint{display:flex;align-items:center;gap:10px;width:fit-content;max-width:100%;background:var(--goldbg);border:1px solid var(--gold);border-left-width:5px;border-radius:5px;padding:8px 14px;font-size:14.5px;font-weight:500;color:var(--ink);margin:12px 0 6px}
+.hint svg{flex:none}
+.monthnote{font-size:13px;color:var(--mute);margin:4px 0 0;max-width:110ch}
+.tip{position:fixed;z-index:50;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;line-height:1.45;padding:7px 10px;border-radius:5px;max-width:300px;box-shadow:0 4px 14px rgb(0 0 0/.18)}
+.tip b{display:block;margin-bottom:2px}
+[data-tip]{cursor:default}
+.hit:hover{fill:color-mix(in srgb,var(--navy) 7%,transparent)}
+
+.ctlbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);border-block:1px solid var(--rule);box-shadow:0 3px 10px rgb(0 0 0/.07);padding-block:10px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:21}
+.cb{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px 26px;align-items:start}
+.askbox{min-width:0}
+.ah{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px}
+.ah .k{font-size:13px;font-weight:700;color:var(--gold);width:100%}
+.ah b{font-family:Archivo,Inter,sans-serif;font-stretch:108%;font-weight:800;font-size:clamp(24px,2.8vw,32px);line-height:1;color:var(--navy);white-space:nowrap}
+.ah span{font-size:14px;color:var(--ink)}
+.abar{display:flex;height:14px;border-radius:3px;overflow:hidden;margin-top:8px;background:var(--rule)}
+.abar div{height:100%;border-right:2px solid var(--bg)}
+.abar .hatch{background:repeating-linear-gradient(135deg,var(--gold) 0 3px,var(--goldbg) 3px 7px)}
+.alab{display:flex;flex-wrap:wrap;gap:2px 16px;font-size:12.5px;color:var(--mute);margin-top:4px}
+.alab i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.userow{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin-top:6px;font-size:14px}
+.userow input{flex:1;min-width:140px;max-width:260px;height:28px}
+.userow #useOut{font-weight:600;color:var(--navy)}
+.userow label b{margin-left:6px}
+.live{flex-direction:column;align-items:flex-end;gap:6px}
+
+.wowbox .cl{display:block;font-size:13px;font-weight:700;color:var(--gold);margin-bottom:4px}
+.seg.big button{min-height:44px;font-size:15px;padding:8px 16px}
+.live{display:flex;flex-wrap:wrap;gap:6px 26px;justify-content:flex-end}
+.live span{font-size:13px;color:var(--mute);line-height:1.25}
+.live b{display:block;font-family:Archivo,Inter,sans-serif;font-stretch:108%;font-weight:800;font-size:clamp(18px,2vw,23px);color:var(--navy);white-space:nowrap}
+.live .g b{color:var(--gold)}
+.live .r b{color:var(--red)}
+.live .ok b{color:var(--ok)}
+.more{grid-column:1/-1}
+.more summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--navy);padding:2px 0}
+.moreg{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:flex-end;margin-top:8px}
+.moreg fieldset{border:0;margin:0;padding:0}
+.moreg legend{font-size:13px;font-weight:600;margin-bottom:4px;padding:0}
+.moreg .seg button{min-height:36px;padding:5px 10px}
+#useRow{min-width:170px}
+@media(max-width:1000px){.cb{grid-template-columns:auto minmax(0,1fr)}.live{grid-column:1/-1;flex-direction:row;justify-content:flex-start;gap:4px 22px}}
+@media(max-width:760px){.moreg{max-height:40vh;overflow-y:auto}.cb{grid-template-columns:minmax(0,1fr)}.live{justify-content:flex-start;gap:4px 18px}.alab{display:none}.ah span{font-size:13px}.live .hidem{display:none}.wowbox .seg button{flex:1}.wowbox .seg{flex-wrap:nowrap}}
+
+.ask{margin-top:20px;padding:14px 18px;border-radius:6px;background:var(--goldbg);border:1px solid var(--gold);display:flex;flex-wrap:wrap;gap:6px 24px;align-items:baseline}
+.ask .big{font-family:Archivo,Inter,sans-serif;font-stretch:108%;font-weight:800;font-size:clamp(26px,3.4vw,38px);line-height:1.05;color:var(--navy);white-space:nowrap}
+.ask .t{font-size:16px;max-width:60ch}
+.ask .k{font-size:14px;font-weight:700;color:var(--gold);display:block}
+.brow.hl{background:var(--goldbg);border-radius:4px;padding-inline:8px;margin-inline:-8px;border-bottom-color:var(--gold)}
+.brow.hl .amt{color:var(--navy)}
+.spent{margin-top:22px}
+.fgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 18px;font-size:14px}
+.fgrid div b{display:block;font-family:Archivo,Inter,sans-serif;font-weight:800;font-size:19px;color:var(--navy);white-space:nowrap}
+.fgrid div small{display:block;color:var(--mute);font-size:12.5px;line-height:1.3}
+.fgrid .sp b{color:var(--gold)}
+.budget{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;margin-top:22px;padding-top:18px;border-top:1px solid var(--rule)}
+.budget h2{margin-bottom:10px}
+.budget h2 span{color:var(--navy)}
+.brow{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:6px 0;border-bottom:1px solid var(--rule);font-size:14px}
+.brow .bt{height:12px;border-radius:2px;background:var(--navyfill)}
+.brow .amt{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:600}
+.brow .amt small{display:block;font-weight:400;color:var(--mute);font-size:12.5px}
+.brow .lab small{display:block;color:var(--mute);font-size:12.5px;line-height:1.3}
+.brow.tot{border-bottom:0;border-top:2px solid var(--navyfill);font-weight:700;grid-template-columns:minmax(0,1fr) auto}
+.tbar{display:flex;height:40px;border-radius:4px;overflow:hidden;margin:4px 0 8px}
+.tbar div{display:flex;align-items:center;padding:0 10px;color:#fff;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden}
+@media(max-width:860px){.budget{grid-template-columns:minmax(0,1fr)}.fgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.fgrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.brow{grid-template-columns:minmax(0,1fr) auto}.brow .bt{grid-column:1/-1;grid-row:2}}
+
+.sbar{position:relative;display:flex;height:44px;border-radius:4px;overflow:visible;margin-top:22px}
+.sbar>div{height:100%;border-right:2px solid var(--bg)}
+.sbar .cap{position:absolute;top:-22px;bottom:-6px;border-left:2px dashed var(--red);border-right:0;height:auto}
+.sbar .cap span{position:absolute;top:0;left:6px;font-size:13px;font-weight:700;color:var(--red);white-space:nowrap}
+.sleg{display:grid;grid-template-columns:repeat(auto-fit,minmax(12em,1fr));gap:8px 18px;margin-top:12px;font-size:14px}
+.sleg .pc{display:block;font-size:13px;color:var(--mute)}
+.sleg b{display:block;white-space:nowrap;font-family:Archivo,Inter,sans-serif;font-size:20px;font-weight:800;color:var(--navy)}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:right;font-weight:600;font-size:13px;color:var(--mute);border-bottom:2px solid var(--navyfill);padding:8px 8px;vertical-align:bottom}
+th:first-child,td:first-child{text-align:left}
+td{text-align:right;padding:7px 8px;border-bottom:1px solid var(--rule);white-space:nowrap}
+td.neg{color:var(--red);font-weight:700}
+tr.tot td{font-weight:700;border-top:2px solid var(--navyfill);border-bottom:0}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:20px;font-size:15px}
+.notes p{margin:0 0 10px}
+.small{font-size:13px;color:var(--mute)}
+@media(max-width:860px){.top{grid-template-columns:minmax(0,1fr)}.flow{grid-template-columns:minmax(0,1fr)}.arr{transform:rotate(90deg);height:24px}}
+@media(max-width:860px){.top>div{order:-1}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--rule)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:2px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);text-align:left}.stack td:first-child{font-weight:700}.stack td:first-child::before{content:none}.stack tr.tot{border-top:2px solid var(--navyfill)}.stack tr.tot td:empty{display:none}}
+</style>
+</head>
+<body>
+
+
+<div class="band"><div class="wrap">
+  <h1>Bennett Place Construction Escrow</h1>
+  <p class="lead">A Construction Escrow is set up at closing to hold the grant funds and make every construction payment. It pays the general contractor 90% of each monthly billing the following month and withholds 10% as retainage. The City holds back the final 10% of its funds until the certificate of completion, and that release pays the retainage. <span id="finding"></span></p>
+</div></div>
+
+<div class="ctlbar"><div class="wrap cb" id="ctl">
+  <div class="wowbox"><span class="cl">W.O.W. grant ($500,000)</span><div class="seg big" data-k="wow"><button type="button" data-v="1">With W.O.W.</button><button type="button" data-v="0">Without W.O.W.</button></div></div>
+  <div class="askbox">
+    <div class="ah"><span class="k">The ask</span><b id="askBig"></b><span id="askSub"></span></div>
+    <div class="abar" id="abar"></div>
+    <div class="alab" id="alab"></div>
+    <div class="userow" id="useRow"><label for="use">Owner contingency used <b id="useV"></b></label><input type="range" id="use" min="0" max="100" step="5" aria-describedby="useOut"><span id="useOut"></span></div>
+  </div>
+  <div class="live" id="live" aria-live="polite"></div>
+  <details class="more" id="more" open><summary>More scenarios</summary><div class="moreg">
+    <fieldset><legend>Owner contingency ($282,694)</legend><div class="seg" data-k="cmode">
+      <button type="button" data-v="contract">Drawn as needed</button><button type="button" data-v="advance">Funded in initial draw</button><button type="button" data-v="none">None</button></div></fieldset>
+    <fieldset><legend>City payments</legend><div class="seg" data-k="slow">
+      <button type="button" data-v="0">On schedule</button><button type="button" data-v="1">One month late</button></div></fieldset>
+    <fieldset><legend>Prior-spend draw</legend><div class="seg" data-k="hold">
+      <button type="button" data-v="0">Paid in full</button><button type="button" data-v="1">10% held to final</button></div></fieldset>
+    <button type="button" class="reset" id="reset">Reset to the current budget</button>
+  </div></details>
+</div></div>
+
+<div class="band" style="padding-top:22px"><div class="wrap">
+
+  <p class="hint" style="margin:0 0 8px"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l14 7.5-6.2 1.6L9.6 18z" fill="var(--gold)" stroke="var(--navy)" stroke-width="1.4" stroke-linejoin="round"/></svg><span>Hover over (or tap) any bar to see the amount it represents.</span></p>
+  <div class="budget">
+    <div><h2>Sources: <span id="sTot"></span></h2><div id="sRows"></div></div>
+    <div><h2>Uses (the budget): <span id="bTot"></span></h2><div id="bRows"></div></div>
+  </div>
+  <div class="spent">
+    <h2>Paid to date, still to pay, and from closing</h2>
+    <div class="tbar" id="tbar"></div>
+    <div class="fgrid" id="fRows"></div>
+  </div>
+
+
+  <div class="top">
+    <div>
+      <p class="hint"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l14 7.5-6.2 1.6L9.6 18z" fill="var(--gold)" stroke="var(--navy)" stroke-width="1.4" stroke-linejoin="round"/></svg><span>Hover over the chart (or tap it on a phone) to see each month’s amounts.</span></p>
+      <p class="monthnote">Months are the month the work is done. January’s work is billed at the end of January, the escrow pays it net-30 in February, and the City reimburses the escrow in March, so February’s City bar only covers January’s architect, insurance and legal payments.</p>
+      <div class="legend"><span><i class="sw" style="background:var(--bill)"></i>Contractor draw (work done that month, billed at month-end)</span><span><i class="sw" style="background:var(--navyfill)"></i>City reimbursement into the escrow</span><span><i class="sw ln" style="background:var(--ink)"></i>Escrow balance, month-end</span><span><i class="sw ln" style="background:var(--gold)"></i>10% retainage withheld from the contractor</span><span><i class="sw" style="background:var(--red)"></i>Escrow short</span></div>
+      <div class="fig" id="fig"><svg id="chart" role="img" aria-label="Contractor draws, City reimbursements, escrow balance and the 10% retainage withheld from the contractor by month"></svg></div>
+    </div>
+  </div>
+</div></div>
+
+<div class="band" style="padding-top:0"><div class="wrap">
+  <h2 id="shareH"></h2>
+  <p class="hint"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l14 7.5-6.2 1.6L9.6 18z" fill="var(--gold)" stroke="var(--navy)" stroke-width="1.4" stroke-linejoin="round"/></svg><span>Hover over (or tap) any bar to see the amount it represents.</span></p>
+  <div class="sbar" id="sbar"></div>
+  <div class="sleg" id="sleg"></div>
+  <p class="small" id="shareNote"></p>
+</div></div>
+
+<div class="band" style="padding-top:0"><div class="wrap">
+  <h2>How the money moves</h2>
+  <div class="flow">
+    <div class="box"><b>City of Chicago (DPD)</b><p id="fCity"></p><p id="fWow"></p><p id="fEq"></p></div>
+    <div class="arr" aria-hidden="true">→</div>
+    <div class="box esc"><b>Construction Escrow</b><p id="fEsc"></p></div>
+    <div class="arr" aria-hidden="true">→</div>
+    <div class="box gcb"><b>General contractor</b><p>Bills monthly and is paid 90% the following month.</p><p><strong>10% retainage is withheld until the City’s final release</strong> (peak <span id="fRet"></span>).</p><p id="fRel"></p></div>
+  </div>
+</div></div>
+
+<div class="band" style="padding-top:0"><div class="wrap">
+  <h2>Month by month</h2>
+  <div class="scroll"><table id="tbl" class="stack"></table></div>
+</div></div>
+
+<div class="band" style="padding-top:0"><div class="wrap notes">
+  <div><h2>What the versions mean</h2>
+  <p><b>Owner contingency drawn as needed</b> is held by the owner, outside the contractor’s contract, and paid through the escrow only when a change order needs it; the City reimburses it like any other payment.</p>
+  <p><b>Funded in the initial draw</b>, the City deposits the $282,694 with the closing draw. It counts toward the City’s 90% pre-completion limit, and whatever is not used comes off the City’s final disbursement, so the grant total falls by the unused amount.</p>
+  <p><b>W.O.W. not available</b> assumes the City award covers the $500,000 the W.O.W. grant would have put in the escrow at closing.</p></div>
+  <div><h2>If the City pays late</h2>
+  <p>The escrow would be short of the amount due to the contractor in the months shown in red, and the contractor would be paid when the City’s next reimbursement arrives. The owner does not intend to bridge with a loan, which is why requisitions are requested at net-30.</p>
+  <p>If the City held back 10% of the prior-spend reimbursement until the final release, the escrow still never runs short when the City pays on schedule; it adds at most $92,706 to a late-payment shortfall.</p>
+  <p class="small">Basis: Summit Design + Build schedule of values dated 11/5/2026 ($3,637,743 price, less $69,365 of pre-construction already paid); architect, insurance and legal with a soft-cost contingency; $100,000 of owner equity for FF&amp;E the DPD award cannot fund, deposited at closing. Total project cost is the Exhibit B budget of 11/11/2026, updated for the September 2026 loan interest ($5,910,506; $5,627,812 without the owner contingency). Monthly City reimbursements are modeled one month after each escrow payment, up to 90% of the award; the final 10% two months after the certificate of completion (three when late). The $500,000 of DCEO-reimbursable equipment is financed outside the escrow. Contingency is assumed spent in step with the contractor’s billings. Prepared by 7051 LLC, December 2026. All amounts and terms are subject to City approval.</p></div>
+</div></div>
+
+<div class="tip" id="tip" hidden></div>
+<script>
+{
+const M=['Dec 2026','Jan 2027','Feb 2027','Mar 2027','Apr 2027','May 2027','Jun 2027','Jul 2027','Aug 2027','Sep 2027','Oct 2027','Nov 2027','Dec 2027'];
+const N=13, CONT=282694/3568378;
+const GC=[0,314810.45,783439.15,825732.65,782477.60,499362.20,362555.95,0,0,0,0,0,0];
+const FF=[3500,3500,3500,3500,3500,3500,3500,3500,3500,3500,3500,0,0];
+const ST=[0,1000,1000,1000,1000,1000,1000,1000,1000,400,0,0,0];
+const CI=[0,1000,1000,1000,1000,500,0,0,0,0,0,0,0];
+const CA=FF.map((f,i)=>f+2*ST[i]+CI[i]);
+const FFE=[0,0,100000,0,0,0,0,0,0,0,0,0,0];
+const INS=[0,10000,0,0,0,0,0,0,0,0,0,0,0], LEG=[0,13000,0,0,0,0,0,0,0,0,0,0,0];
+const SEED=927062, WOW=500000, EQ=100000, AWARD_NOW=2500000, TPC=5910505.65, CAP=0.75, DCEO=500000, PAID=1315851.00;
+const sum=a=>a.reduce((x,y)=>x+y,0), at=(a,i)=>(i>=0&&i<N)?a[i]:0;
+function run(o){
+  const slow=o.slow, dpdLag=slow?2:1, finalLag=slow?3:2, retLag=slow?3:2, cert=7, close=1;
+  const cr=o.cmode==='none'?0:CONT, use=o.use, wow=o.wow?WOW:0;
+  const hard=GC.map(g=>g*(1+cr*use)), Cfull=cr*sum(GC), unused=Cfull*(1-use);
+  const held=[];let cum=0;for(let t=0;t<N;t++){cum+=hard[t];held.push(0.10*cum)}
+  const net=held.map((h,t)=>h-(t?held[t-1]:0));
+  const payGC=[...Array(N)].map((_,t)=>at(hard,t-1)-at(net,t-1));
+  const payFF=[...Array(N)].map((_,t)=>0.9*at(FFE,t-1));
+  const ridx=cert+retLag, rel=Array(N).fill(0); if(ridx<N) rel[ridx]=held[N-1]+0.1*sum(FFE);
+  const scale=70000/sum(CA.slice(close));
+  const arch=CA.map((c,t)=>t<close?0:c*scale);
+  const other=INS.map((v,t)=>v+LEG[t]);
+  const soft=arch.map((a,t)=>8950/93000*(a+other[t]));
+  const elig=payGC.map((p,t)=>p+arch[t]+other[t]+soft[t]);
+  const out=payGC.map((p,t)=>p+payFF[t]+rel[t]+arch[t]+other[t]+soft[t]);
+  const uses=sum(hard)+sum(FFE)+sum(arch)+sum(other)+sum(soft);
+  const adv=o.cmode==='advance'?Cfull:0;
+  const award0=uses+(o.cmode==='advance'?unused:0)-wow-EQ;
+  const tpc=TPC-(o.cmode==='none'?CONT*sum(GC):0), topup=Math.max(0,award0-(o.cap??CAP)*tpc), award=award0-topup, equity=EQ+topup;
+  const paid=award-(o.cmode==='advance'?unused:0);
+  const seedNow=SEED*(1-(o.hold?0.10:0));
+  const mcap=0.90*award-seedNow-adv;
+  const dpd=Array(N).fill(0);let cd=0;
+  for(let t=0;t<N;t++){const d=Math.min(at(elig,t-dpdLag),Math.max(0,mcap-cd));dpd[t]=d;cd+=d}
+  const fidx=cert+finalLag, fin=paid-seedNow-adv-cd; if(fidx<N) dpd[fidx]+=fin;
+  const init=seedNow+wow+adv+equity;
+  const cityIn=dpd.map((d,t)=>d+(t===close?seedNow+adv:0)), ownIn=Array(N).fill(0); ownIn[close]=wow+equity;
+  const bal=[];let b=0;for(let t=0;t<N;t++){b+=(t===close?init:0)+dpd[t]-out[t];bal.push(Math.round(b*100)/100)}
+  const retbal=held.map((h,t)=>t<ridx?h:0);
+  const pre=bal.slice(close,Math.min(fidx,N)); const low=Math.min(...pre); const lowm=M[close+pre.indexOf(low)];
+  const short=bal.map(x=>Math.max(0,-x)); const peak=Math.max(...short);
+  const fi=short.findIndex(s=>s>0);
+  return {award,ask:award-AWARD_NOW,paid,unused,init,adv,low,lowm,peak,first:fi<0?null:M[fi],months:short.filter(s=>s>0).length,tpc,share:award/tpc,topup,equity,wow,seedNow,
+    hard,bal,retbal,dpd,cityIn,ownIn,out,fidx,ridx,fin,peakret:Math.max(...retbal),end:bal[N-1]};
+}
+window.escrowRun=run;
+const ta=x=>String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const tip=document.getElementById('tip');
+function showTip(e){const t=e.target.closest&&e.target.closest('[data-tip]');if(!t){tip.hidden=true;return}
+  const parts=t.dataset.tip.split('|');tip.replaceChildren();parts.forEach((p,i)=>{const el=document.createElement(i===0&&parts.length>1?'b':'div');el.textContent=p;tip.appendChild(el)});
+  tip.hidden=false;const w=tip.offsetWidth,h=tip.offsetHeight;let x=e.clientX+14,y=e.clientY+14;if(x+w>innerWidth-8)x=e.clientX-w-14;if(y+h>innerHeight-8)y=e.clientY-h-14;tip.style.left=Math.max(8,x)+'px';tip.style.top=Math.max(8,y)+'px'}
+document.addEventListener('pointermove',showTip);document.addEventListener('pointerdown',showTip);addEventListener('scroll',()=>{tip.hidden=true},{passive:true});
+const DEF={wow:1,cmode:'contract',use:1,slow:0,hold:0};
+let S={...DEF};
+const $=id=>document.getElementById(id);
+const f=v=>'$'+Math.round(v).toLocaleString('en-US');
+const fk=v=>Math.abs(v)>=1e6?'$'+(v/1e6).toFixed(1)+'M':'$'+Math.round(v/1000)+'K';
+const SHOW=[1,2,3,4,5,6,7,8,9,10];
+function ask(c,r){
+  const cont=S.cmode==='none'?0:CONT*sum(GC), firm=c.ask-cont, unused=cont*(1-S.use), total=c.award-unused;
+  $('askBig').textContent='+'+f(c.ask);
+  $('askSub').innerHTML=`City award ${f(AWARD_NOW)} → <b style="font:inherit;font-weight:700;color:var(--navy)">${f(c.award)}</b>, ${(c.share*100).toFixed(1)}% of project cost`;
+  const W=c.award, seg=(v,st,t)=>v>0.5?`<div style="width:${(v/W*100).toFixed(3)}%;${st}" data-tip="${ta(t+': '+f(v))}"></div>`:'';
+  $('abar').innerHTML=seg(AWARD_NOW,'background:var(--navyfill)','Current award')+seg(firm,'background:var(--gold)','Increase for construction')+seg(cont*S.use,'','Owner contingency used').replace('style="','class="hatch" style="')+seg(unused,'opacity:.35','Owner contingency not used').replace('style="','class="hatch" style="');
+  $('alab').innerHTML=`<span><i style="background:var(--navyfill)"></i>Current award ${f(AWARD_NOW)}</span><span><i style="background:var(--gold)"></i>Increase for construction +${f(firm)}</span>`+(cont>0?`<span><i class="hatch" style="background:repeating-linear-gradient(135deg,var(--gold) 0 2px,var(--goldbg) 2px 4px)"></i>Owner contingency +${f(cont)}, drawn only if needed${S.use<1?' (faded part not used)':''}</span>`:'');
+  $('useOut').textContent=cont>0?`City total ${f(total)} (+${f(total-AWARD_NOW)})`:'';
+}
+function kpis(r,c){
+  const L=[];
+  L.push(['','City share',(c.share*100).toFixed(1)+'%','hidem']);
+  L.push(['','Escrow opens',f(r.init),'']);
+  if(r.peak>0.5) L.push(['r','Escrow short',f(r.peak),'']); else L.push(['ok','Lowest escrow',f(r.low),'']);
+  $('live').innerHTML=L.map(([cl,l,v,h])=>`<span class="${cl} ${h}">${l}<b>${v}</b></span>`).join('');
+  $('finding').textContent=r.peak>0.5?`In this version the escrow runs ${f(r.peak)} short of the contractor’s billings from ${r.first}.`:`In this version the escrow never runs short; its lowest month-end balance is ${f(r.low)} in ${r.lowm}.`;
+}
+function chart(r){
+  const s=$('chart'),W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
+  const L=W<520?52:58,R=8,T=24,B=26;
+  const bal=SHOW.map(t=>r.bal[t]),rets=SHOW.map(t=>r.retbal[t]),bill=SHOW.map(t=>r.hard[t]),city=SHOW.map(t=>r.cityIn[t]);
+  const top=Math.max(1.6e6,...bal,...rets,...bill,...city),bot=Math.min(0,...bal)*1.45;
+  const stepv=W<520?0.8e6:0.4e6;
+  const y=v=>T+(H-T-B)*(top-v)/(top-bot), pw=(W-L-R)/SHOW.length;
+  let g='';
+  for(let v=Math.ceil(bot/stepv)*stepv;v<=top+1;v+=stepv){g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--rule)"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end" font-size="13" fill="var(--mute)">${v===0?'$0':fk(v)}</text>`}
+  const bw=pw*0.3;
+  SHOW.forEach((t,i)=>{
+    const x0=L+i*pw+pw*0.18;
+    if(bill[i]>0) g+=`<rect x="${x0}" y="${y(bill[i])}" width="${bw}" height="${y(0)-y(bill[i])}" fill="var(--bill)" rx="1.5"><title>Draw ${f(bill[i])}</title></rect>`;
+    if(city[i]>0) g+=`<rect x="${x0+bw+2}" y="${y(city[i])}" width="${bw}" height="${y(0)-y(city[i])}" fill="var(--navyfill)" rx="1.5"><title>City ${f(city[i])}</title></rect>`;
+    if(W>=520||i%2===0) g+=`<text x="${L+i*pw+pw/2}" y="${H-6}" text-anchor="middle" font-size="13" fill="var(--mute)">${M[t].split(' ')[0]}${i===0?' 27':''}</text>`;
+  });
+  let d='';SHOW.forEach((t,i)=>{const yy=y(rets[i]),x0=L+i*pw,x1=x0+pw;d+=(i?`L${x0},${yy}`:`M${x0},${yy}`)+`L${x1},${yy}`});
+  g+=`<path d="${d}" fill="none" stroke="var(--gold)" stroke-width="3"/>`;
+  const cx=i=>L+i*pw+pw/2;
+  g+=`<polyline points="${bal.map((v,i)=>cx(i)+','+y(v)).join(' ')}" fill="none" stroke="var(--ink)" stroke-width="2.5"/>`;
+  bal.forEach((v,i)=>{g+=`<circle cx="${cx(i)}" cy="${y(v)}" r="${v<-0.5?5:3.5}" fill="${v<-0.5?'var(--red)':'var(--ink)'}" stroke="var(--bg)" stroke-width="1.5"><title>Escrow ${f(v)}</title></circle>`});
+  const ir=rets.indexOf(Math.max(...rets));g+=`<text x="${cx(ir)}" y="${y(rets[ir])-9}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--gold)">${W<520?fk(rets[ir]):f(rets[ir])+' withheld'}</text>`;
+  if(r.peak>0.5){const it=SHOW.findIndex(t=>r.bal[t]===-r.peak);g+=`<text x="${cx(it)}" y="${y(-r.peak)+20}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--red)">−${f(r.peak)}</text>`}
+  else {const il=bal.indexOf(Math.min(...bal.slice(0,8)));g+=`<text x="${cx(il)}" y="${y(bal[il])-10}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">${f(bal[il])}</text>`}
+  g+=`<text x="${cx(0)+8}" y="${y(bal[0])-9}" text-anchor="start" font-size="13" font-weight="700" fill="var(--ink)">${f(bal[0])}</text>`;
+  SHOW.forEach((t,i)=>{g+=`<rect class="hit" x="${L+i*pw}" y="${T}" width="${pw}" height="${H-T-B}" fill="rgba(0,0,0,0)" pointer-events="all" data-tip="${ta(M[t]+'|Contractor draw (billed at month-end): '+(r.hard[t]?f(r.hard[t]):'—')+'|From the City: '+(r.cityIn[t]?f(r.cityIn[t]):'—')+'|Paid out: '+f(r.out[t])+'|Escrow balance: '+(r.bal[t]<-0.5?'−'+f(-r.bal[t]):f(r.bal[t]))+'|10% retainage withheld: '+(r.retbal[t]?f(r.retbal[t]):'—'))}"/>`});
+  s.innerHTML=g;
+}
+function share(r){
+  const own=r.tpc-r.award-r.wow-DCEO;
+  const parts=[['City award',r.award,'var(--navyfill)'],['Owner equity and loans',own,'var(--gold)'],['W.O.W.',r.wow,'#5d7fa8'],['DCEO',DCEO,'#9db3cf']].filter(x=>x[1]>0);
+  $('shareH').textContent=`Who pays for the project: the City share is ${(r.share*100).toFixed(1)}%, under the 75% limit`;
+  $('sbar').innerHTML=parts.map(([n,v,c])=>`<div style="width:${(v/r.tpc*100).toFixed(3)}%;background:${c}" data-tip="${ta(n+': '+f(v)+' ('+(v/r.tpc*100).toFixed(1)+'% of total project cost)')}"></div>`).join('')+`<div class="cap" style="left:75%"><span>75% limit</span></div>`;
+  $('sleg').innerHTML=parts.map(([n,v,c])=>`<div><i class="sw" style="background:${c}"></i>${n}<b>${f(v)}</b><span class="pc">${(v/r.tpc*100).toFixed(1)}% of total project cost</span></div>`).join('');
+  $('shareNote').textContent=`Total project cost ${f(r.tpc)} (Exhibit B budget). `+(r.topup>0.5?`City funds would exceed 75%, so the owner adds ${f(r.topup)} of equity, deposited into the escrow at closing.`:`City funds stay under 75%, so no added owner equity is needed; if they did not, the owner would deposit the difference into the escrow at closing. Owner equity and loans include approved prior spending, financing costs and the ${f(r.equity)} of new equity deposited at closing.`);
+}
+function budget(r){
+  const none=S.cmode==='none', oc=none?0:282694;
+  const cats=[['Acquisition','September 2020 purchase',600000],['Hard costs','Trades: substructure, shell, interiors, building services and sitework',3086843],['Furniture, fixtures and equipment','$500,000 of equipment reimbursed by DCEO',600000],['General conditions, overhead and construction management','Exhibit B lines 2.0, 7.0 and 8.0',445400],['Soft costs','Design, legal, studies, permits, financing and loan interest',791118.65],['Contingencies',none?'Contractor’s 3% ($95,500) and soft-cost ($8,950)':'Contractor’s 3% ($95,500), owner ($282,694) and soft-cost ($8,950)',95500+oc+8950]];
+  const tot=sum(cats.map(c=>c[2]));
+  const ownOther=tot-r.award-r.wow-DCEO-r.equity;
+  const cont=none?0:CONT*sum(GC);
+  const src=[['City award: current','DPD grant already awarded',AWARD_NOW,''],['City increase: construction','The ask, firm',r.ask-cont,'hl'],['City increase: owner contingency','The ask, drawn only if needed; unused amount comes off the final payment',cont,'hl hc'],['W.O.W. grant',r.wow?'In the escrow at closing':'Not available',r.wow,''],['DCEO grant','Reimburses the equipment',DCEO,''],['Owner: new equity','Deposited into the escrow at closing',r.equity,''],['Owner: prior spending, financing and loan interest','Owner cash and existing loans; loan interest to the October 2027 payoff',ownOther,'']].filter(x=>x[2]>0.5);
+  const mx=Math.max(...cats.map(c=>c[2]),...src.map(c=>c[2]));
+  const row=([n,d,v,c],col)=>`<div class="brow ${c||''}"><div class="lab">${n}<small>${d}</small></div><div class="bt" style="width:${(v/mx*100).toFixed(2)}%;${col?'background:'+col:''}" data-tip="${ta(n+': '+f(v)+' ('+(v/tot*100).toFixed(1)+'% of total)')}"></div><div class="amt">${f(v)}<small>${(v/tot*100).toFixed(1)}%</small></div></div>`;
+  $('sTot').textContent=f(tot);$('bTot').textContent=f(tot);
+  $('sRows').innerHTML=src.map(x=>row(x,x[3]==='hl hc'?'repeating-linear-gradient(135deg,var(--gold) 0 3px,var(--goldbg) 3px 7px)':x[3]==='hl'?'var(--gold)':(x[0].startsWith('City')?'':'#5d7fa8'))).join('')+`<div class="brow tot"><div class="lab">Total sources</div><div class="amt">${f(sum(src.map(x=>x[2])))}</div></div>`;
+  $('bRows').innerHTML=cats.map(c=>row(c)).join('')+`<div class="brow tot"><div class="lab">Total project cost (Exhibit B)</div><div class="amt">${f(tot)}</div></div>`;
+  const fw=[['General contract (Summit)','Net of $69,365 of pre-construction already paid',3568378],['Owner contingency','Held by the owner; paid through the escrow only as change orders need it',oc],['Furniture, fixtures and equipment','$500,000 DCEO equipment financed outside the escrow',600000],['Architect, insurance and legal','Architect $70,000; insurance and legal $23,000',93000],['Soft-cost contingency','On architect, insurance and legal',8950]].filter(x=>x[2]>0);
+  const fwd=sum(fw.map(x=>x[2])), paid=PAID, owe=tot-fwd-paid;
+  const oweTip='Loan interest still to be paid by the owner, outside the escrow: '+f(owe)+' (December 2026 until the existing loan is paid off in October 2027)';
+  $('tbar').innerHTML=`<div style="width:${(paid/tot*100).toFixed(2)}%;background:var(--gold);color:#1f3757" data-tip="${ta('Paid to date: '+f(paid))}">Paid ${(paid/tot*100).toFixed(0)}%</div><div style="width:${(owe/tot*100).toFixed(2)}%;padding:0;background:repeating-linear-gradient(135deg,var(--gold) 0 3px,var(--goldbg) 3px 7px)" data-tip="${ta(oweTip)}"></div><div style="width:${(fwd/tot*100).toFixed(2)}%;background:var(--navyfill)" data-tip="${ta('From closing: '+f(fwd))}">From closing ${(fwd/tot*100).toFixed(0)}%</div>`;
+  $('fRows').innerHTML=`<div class="sp">Paid to date<b>${f(paid)}</b><small>Acquisition, $327,062 of development costs, $70,320 of fees and $318,470 of loan interest through the November 2026 payment</small></div><div class="sp">Still to pay, outside the escrow (striped)<b>${f(owe)}</b><small>Loan interest from December 2026 until the existing loan is paid off in October 2027</small></div>`+fw.map(([n,d,v])=>`<div>${n}<b>${f(v)}</b><small>${d}</small></div>`).join('');
+}
+function flow(r){
+  $('fCity').innerHTML=`At closing: ${f(r.seedNow)} for approved prior spending${S.hold?' (10% of it held to the final release)':''}${S.cmode==='advance'?` plus the ${f(r.adv)} contingency`:''}. Then monthly, one month behind the escrow’s payments, up to 90% of the award; the final ${f(r.fin)}, held back by the City until the certificate, in ${M[r.fidx]}.`;
+  $('fWow').textContent=S.wow?'W.O.W. grant: $500,000 at closing.':'W.O.W. grant: not available; the City award covers it.';
+  $('fEq').textContent=`Owner equity: ${f(r.equity)} at closing.`;
+  $('fEsc').textContent=`Opens at ${f(r.init)} and pays every construction cost.`;
+  $('fRet').textContent=f(r.peakret);
+  $('fRel').textContent=`Retainage paid in full with the City’s final release, ${M[r.ridx]}.`;
+}
+function table(r){
+  const rows=SHOW.map(t=>{const v=r.bal[t];return `<tr><td>${M[t]}</td><td data-l="Contractor draw (billed at month-end)">${r.hard[t]?f(r.hard[t]):'—'}</td><td data-l="From the City">${r.cityIn[t]?f(r.cityIn[t]):'—'}</td><td data-l="W.O.W. and owner">${r.ownIn[t]?f(r.ownIn[t]):'—'}</td><td data-l="Paid out">${r.out[t]?f(r.out[t]):'—'}</td><td data-l="Escrow balance" class="${v<-0.5?'neg':''}">${Math.abs(v)<0.5?'$0':(v<0?'−'+f(-v):f(v))}</td><td data-l="10% retainage withheld">${r.retbal[t]?f(r.retbal[t]):'—'}</td></tr>`}).join('');
+  const tot=(a)=>f(sum(SHOW.map(t=>a[t])));
+  $('tbl').innerHTML=`<thead><tr><th>Month</th><th>Contractor draw (billed at month-end)</th><th>From the City</th><th>W.O.W. and owner</th><th>Paid out</th><th>Escrow balance</th><th>10% retainage withheld</th></tr></thead><tbody>${rows}<tr class="tot"><td>Total</td><td data-l="Contractor draw (billed at month-end)">${tot(r.hard)}</td><td data-l="From the City">${tot(r.cityIn)}</td><td data-l="W.O.W. and owner">${tot(r.ownIn)}</td><td data-l="Paid out">${tot(r.out)}</td><td></td><td></td></tr></tbody>`;
+}
+function render(){
+  document.querySelectorAll('.seg').forEach(sg=>{const k=sg.dataset.k;sg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(String(S[k])===b.dataset.v)))});
+  $('useRow').hidden=S.cmode==='none';
+  $('use').value=Math.round(S.use*100);$('useV').textContent=Math.round(S.use*100)+'%';
+  const r=run(S), c=S.use<1?run({...S,use:1}):r;
+  ask(c,r);budget(c);kpis(r,c);chart(r);share(c);flow(r);table(r);
+}
+document.querySelectorAll('.seg').forEach(sg=>sg.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=sg.dataset.k;S[k]=k==='cmode'?b.dataset.v:Number(b.dataset.v);render()}));
+$('use').addEventListener('input',e=>{S.use=Number(e.target.value)/100;render()});
+$('reset').addEventListener('click',()=>{S={...DEF};render()});
+const ro=new ResizeObserver(()=>chart(run(S)));ro.observe($('fig'));
+try{if(innerWidth<760)$('more').open=false}catch(e){}
+render();
+}
+</script>
+
+</body>
+</html>
